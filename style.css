@@ -7,7 +7,7 @@ body {
 }
 
 .weather-card {
-    max-width: 400px;
+    max-width: 350px;
     border-radius: 1.5rem;
 }
 
@@ -17,4 +17,21 @@ body {
 
 .color {
     background-color: #e9ecef;
+}
+
+.btn-group .btn:focus,
+.btn-group .btn:active,
+.btn-group .btn:focus-visible {
+    box-shadow: none !important;
+    outline: none !important;
+}
+
+.btn-group .btn:first-child {
+    border-top-left-radius: .5rem;
+    border-bottom-left-radius: .5rem;
+}
+
+.btn-group .btn:last-child {
+    border-top-right-radius: .5rem;
+    border-bottom-right-radius: .5rem;
 }
