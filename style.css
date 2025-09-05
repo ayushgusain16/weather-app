@@ -7,7 +7,7 @@ body {
 }
 
 .weather-card {
-    max-width: 350px;
+    max-width: 400px;
     border-radius: 1.5rem;
 }
 
@@ -34,4 +34,8 @@ body {
 .btn-group .btn:last-child {
     border-top-right-radius: .5rem;
     border-bottom-right-radius: .5rem;
+}
+
+.info-hidden {
+    display: none;
 }
