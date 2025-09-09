@@ -62,14 +62,18 @@ const fetchWeatherData = async (city) => {
   
   if (!result) throw new Error(`No results found for city: ${city}`);
 
-  const { latitude, longitude } = result;
+  const { latitude, longitude, name, country } = result;
   console.log('Latitude:', latitude, 'Longitude:', longitude);
 
   const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}&current=temperature_2m,relative_humidity_2m,apparent_temperature,wind_speed_10m,weather_code,visibility&timezone=auto`;
   const weatherResponse = await fetch(weatherUrl);
   if (!weatherResponse.ok) throw new Error(`Weather API HTTP ${weatherResponse.status}`);
 
-  return weatherResponse.json();
+  const weatherData = await weatherResponse.json();
+  return {
+    weather: weatherData,
+    location: { name, country }
+  };
 };
 
 // ---------------------- Form Submit Logic ----------------------
@@ -83,8 +87,33 @@ const handleFormSubmit = async (event, input, cardInfo, loader, inputError) => {
   cardInfo?.classList.add('info-hidden');
 
   try {
-    const weatherData = await fetchWeatherData(city);
-    console.table(weatherData);
+    const { weather, location } = await fetchWeatherData(city);
+    console.table(weather);
+    const cityNameEl = document.getElementById('city-name');
+    if (cityNameEl) {
+      const parts = [location?.name, location?.country].filter(Boolean);
+      cityNameEl.textContent = parts.join(', ');
+    }
+    const tempEl = document.getElementById('temp-value');
+    if (tempEl && weather?.current?.temperature_2m) {
+      tempEl.textContent = Math.round(weather.current.temperature_2m);
+    }
+    const feelsEl = document.getElementById('feels-like-value');
+    if (feelsEl && weather?.current?.apparent_temperature) {
+      feelsEl.textContent = `${Math.round(weather.current.apparent_temperature)}°`;
+    }
+    const humidityEl = document.getElementById('humidity-value');
+    if (humidityEl && weather?.current?.relative_humidity_2m) {
+      humidityEl.textContent = `${Math.round(weather.current.relative_humidity_2m)}%`;
+    }
+    const windEl = document.getElementById('wind-speed-value');
+    if (windEl && weather?.current?.wind_speed_10m) {
+      windEl.textContent = `${Math.round(weather.current.wind_speed_10m)} km/h`;
+    }
+    const visibilityEl = document.getElementById('visibility-value');
+    if (visibilityEl && weather?.current?.visibility) {
+      visibilityEl.textContent = `${Math.round(weather.current.visibility)} m`;
+    }
     cardInfo?.classList.remove('info-hidden');
   } catch (error) {
     console.error('Failed to fetch weather data:', error);
